@@ -24,6 +24,7 @@ struct conversacion {
 
 sem_t m_charla;
 sem_t s_fin_charlas;
+sem_t s_ataque_listo;
 
 void *charla_con_presidentes(void *arg)
 {
@@ -31,7 +32,7 @@ void *charla_con_presidentes(void *arg)
 
         sem_wait(&m_charla);
         static int i = 0;
-        printf("\x1b[H\x1b[2J");
+        /* printf("\x1b[H\x1b[2J"); */
         presentarse_a_lideres_mundiales(conversacion->presidente->nombre);
         printf("\n"
                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠤⠐⠒⠂⠤⢄⡀⠀⠀⠀⠀   |\n"
@@ -62,11 +63,24 @@ void *charla_con_presidentes(void *arg)
         pthread_exit(NULL);
 }
 
+void *naves_destructoras(void *arg)
+{
+        sleep(1);
+        tomar_posicion_en_mega_ciudad();
+        sem_post(&s_ataque_listo);
+
+        pthread_exit(NULL);
+}
+
 void *comandante_actividad(void *arg)
 {
         for (int i = 0; i < CANT_PRESIDENTES; i++)
                 sem_wait(&s_fin_charlas);
         printf("Charlas finalizadas.\n");
+
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+                sem_wait(&s_ataque_listo);
+        printf("Todas las naves están listas para atacar.\n");
 
         pthread_exit(NULL);
 }
@@ -75,6 +89,7 @@ int main(void)
 {
         pthread_t t_presidentes[CANT_PRESIDENTES];
         pthread_t t_comandante;
+        pthread_t t_naves[CANT_NAVES_CIUDADES];
         struct conversacion conversaciones[CANT_PRESIDENTES];
         struct alien alien = { .nombre = "Zyrrak'thuun" };
         struct presidente presidentes[CANT_PRESIDENTES] = {
@@ -95,7 +110,14 @@ int main(void)
                 return EXIT_FAILURE;
         }
 
+        if (sem_init(&s_ataque_listo, 0, 0)) {
+                fprintf(stderr, "Error al iniciar semáforo.\n");
+                return EXIT_FAILURE;
+        }
+
         pthread_create(&t_comandante, NULL, comandante_actividad, NULL);
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+                pthread_create(&t_naves[i], NULL, naves_destructoras, NULL);
         for (int i = 0; i < CANT_PRESIDENTES; i++) {
                 conversaciones[i].alien = &alien;
                 conversaciones[i].presidente = &presidentes[i];
@@ -106,6 +128,8 @@ int main(void)
         pthread_join(t_comandante, NULL);
         for (int i = 0; i < CANT_PRESIDENTES; i++)
                 pthread_join(t_presidentes[i], NULL);
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+                pthread_join(t_naves[i], NULL);
 
         return EXIT_SUCCESS;
 }
