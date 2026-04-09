@@ -1,58 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-
-void hablar_con_comandante_extraterreste()
-{
-        printf("Hola comandante. Soy un lider mundial.\n");
-}
-
-void presentarse_a_lideres_mundiales()
-{
-        printf("Hola presidente. Encantado de conocerlo.\n");
-}
-
-void tomar_posicion_en_mega_ciudad()
-{
-        printf("Nave ha tomado posición en ciudad. Lista para atacar.\n");
-}
-
-void atacar_megaciudad()
-{
-        printf("Nave ha iniciado ataque!\n");
-}
-
-void iniciar_protocolo_defensivo()
-{
-        printf("Ciudad activa Protocolo Defensivo Anti-X!\n");
-}
-
-void contraatacar_naves()
-{
-        printf("Ciudad inicia Protocolo Ofensivo Xterminate! "
-               "Pero resulta ser ineficaz...\n");
-}
-
-void perder_batalla()
-{
-        printf("Todas las ciudades han sido destruidas... "
-               "La humanidad está acabada.\n");
-}
-void descender_a_tierra()
-{
-        printf("La nave nodriza desciende para conquistar la tierra.\n");
-}
-void abrir_compuertas()
-{
-        printf("La nave nodriza abre las compuertas. "
-               "El ejército alien está listo para conqistar a la humanidad!");
-}
-void abandonar_tierra()
-{
-        printf("Los aliens están sucumbiendo! "
-               "El polen del aire ha comenzado a matarlos! "
-               "El comandante ordena la retirada urgente. "
-               "La humanidad se ha salvado!\n");
-}
+#include "primitives.h"
 
 int main(void)
 {
