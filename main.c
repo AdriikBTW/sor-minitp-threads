@@ -14,6 +14,7 @@ struct nombres {
 };
 
 sem_t m_charla;
+sem_t s_fin_charlas;
 
 void *charla_con_presidentes(void *arg)
 {
@@ -28,6 +29,16 @@ void *charla_con_presidentes(void *arg)
         printf("\n");
         i++;
         sem_post(&m_charla);
+        sem_post(&s_fin_charlas);
+
+        pthread_exit(NULL);
+}
+
+void *comandante_actividad(void *arg)
+{
+        for (int i = 0; i < CANT_PRESIDENTES; i++)
+                sem_wait(&s_fin_charlas);
+        printf("Charlas finalizadas.\n");
 
         pthread_exit(NULL);
 }
@@ -41,12 +52,19 @@ int main(void)
                                      "Prabowo Subianto", "Bola Tinubu",
                                      "Claudia Sheinbaum", "Javier Milei" } };
         pthread_t presidentes[CANT_PRESIDENTES];
+        pthread_t comandante;
 
         if (sem_init(&m_charla, 0, 1)) {
                 fprintf(stderr, "Error al inicial semáforo.\n");
                 return EXIT_FAILURE;
         }
 
+        if (sem_init(&s_fin_charlas, 0, 0)) {
+                fprintf(stderr, "Error al iniciar semáforo.\n");
+                return EXIT_FAILURE;
+        }
+
+        pthread_create(&comandante, NULL, comandante_actividad, NULL);
         for (int i = 0; i < CANT_PRESIDENTES; i++)
                 pthread_create(&presidentes[i], NULL, charla_con_presidentes,
                                &nombres);
