@@ -3,13 +3,40 @@
 
 void hablar_con_comandante_extraterreste(char *alien)
 {
-        printf("\t\t\t\t"
-               "Un gusto conocerlo %s.\n", alien);
+        printf("\n"
+               "          _.-\"\"\"\"-._ \n"
+               "         /.-......-.\\ \n"
+               "        //          \\\\ \n"
+               "        ||          || \n"
+               "        ||.--    --.||         El placer es todo mío\n"
+               "        /`  @ || @  '\\        Comandante %s\n"
+               "        \\    (__)    / \n"
+               "         |  ,____,  | \n"
+               "          \\  `--'  / \n"
+               "       _./`'.____.'`\\._ \n"
+               "   _.-'  |  \\    /  |  '-._ \n"
+               " .'       \\  \\  /  /       '. \n"
+               "/          |/`\\/`\\|          \\ \n"
+               "\n",
+               alien);
 }
 
 void presentarse_a_lideres_mundiales(char *presidente)
 {
-        printf("Encantado de conocerlo %s.\n", presidente);
+        printf("\n"
+               "⠀⠀⠀⠀⢀⣴⣶⠿⠟⠻⠿⢷⣦⣄⠀⠀⠀  \n"
+               "⠀⠀⠀⠀⣾⠏⠀⠀⣠⣤⣤⣤⣬⣿⣷⣄⡀  \n"
+               "⠀⢀⣀⣸⡿⠀⠀⣼⡟⠁⠀⠀⠀⠀⠀⠙⣷  \n"
+               "⢸⡟⠉⣽⡇⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⢀⣿       Un placer conocerlo\n"
+               "⣾⠇⠀⣿⡇⠀⠀⠘⠿⢶⣶⣤⣤⣶⡶⣿⠋       Presidente %s\n"
+               "⣿⠂⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠃  \n"
+               "⣿⡆⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠀  \n"
+               "⢿⡇⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⠀  \n"
+               "⠘⠻⠷⢿⡇⠀⠀⠀⣴⣶⣶⠶⠖⠀⢸⡟⠀  \n"
+               "⠀⠀⠀⢸⣇⠀⠀⠀⣿⡇⣿⡄⠀⢀⣿⠇⠀  \n"
+               "⠀⠀⠀⠘⣿⣤⣤⣴⡿⠃⠙⠛⠛⠛⠋⠀⠀  \n"
+               "\n",
+               presidente);
 }
 
 void tomar_posicion_en_mega_ciudad()
