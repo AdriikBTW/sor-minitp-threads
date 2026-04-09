@@ -25,6 +25,8 @@ struct conversacion {
 sem_t m_charla;
 sem_t s_fin_charlas;
 sem_t s_ataque_listo;
+sem_t s_ataque_lanzar;
+sem_t s_comandante_orden;
 
 void *charla_con_presidentes(void *arg)
 {
@@ -68,6 +70,8 @@ void *naves_destructoras(void *arg)
         sleep(1);
         tomar_posicion_en_mega_ciudad();
         sem_post(&s_ataque_listo);
+        sem_wait(&s_comandante_orden);
+        atacar_megaciudad();
 
         pthread_exit(NULL);
 }
@@ -76,11 +80,12 @@ void *comandante_actividad(void *arg)
 {
         for (int i = 0; i < CANT_PRESIDENTES; i++)
                 sem_wait(&s_fin_charlas);
-        printf("Charlas finalizadas.\n");
 
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
                 sem_wait(&s_ataque_listo);
-        printf("Todas las naves están listas para atacar.\n");
+
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+                sem_post(&s_comandante_orden);
 
         pthread_exit(NULL);
 }
@@ -98,6 +103,11 @@ void inicializar_semaforos()
         }
 
         if (sem_init(&s_ataque_listo, 0, 0)) {
+                fprintf(stderr, "Error al iniciar semáforo.\n");
+                exit(EXIT_FAILURE);
+        }
+
+        if (sem_init(&s_ataque_lanzar, 0, 0)) {
                 fprintf(stderr, "Error al iniciar semáforo.\n");
                 exit(EXIT_FAILURE);
         }
