@@ -3,13 +3,12 @@
 
 void hablar_con_comandante_extraterreste(char *presidente, char *alien)
 {
-        printf("Hola comandante %s. Soy el presidente %s.\n", alien,
-               presidente);
+        printf("Presidente %s: Un gusto conocerlo %s.\n", presidente, alien);
 }
 
-void presentarse_a_lideres_mundiales(char *presidente)
+void presentarse_a_lideres_mundiales(char *alien, char *presidente)
 {
-        printf("Hola presidente %s. Encantado de conocerlo.\n", presidente);
+        printf("Comandante %s: Encantado de conocerlo %s.\n", alien, presidente);
 }
 
 void tomar_posicion_en_mega_ciudad()
