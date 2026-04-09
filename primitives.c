@@ -1,14 +1,15 @@
 #include <stdio.h>
 #include "primitives.h"
 
-void hablar_con_comandante_extraterreste()
+void hablar_con_comandante_extraterreste(char *presidente, char *alien)
 {
-        printf("Hola comandante. Soy un lider mundial.\n");
+        printf("Hola comandante %s. Soy el presidente %s.\n", alien,
+               presidente);
 }
 
-void presentarse_a_lideres_mundiales()
+void presentarse_a_lideres_mundiales(char *presidente)
 {
-        printf("Hola presidente. Encantado de conocerlo.\n");
+        printf("Hola presidente %s. Encantado de conocerlo.\n", presidente);
 }
 
 void tomar_posicion_en_mega_ciudad()
@@ -53,4 +54,3 @@ void abandonar_tierra()
                "El comandante ordena la retirada urgente. "
                "La humanidad se ha salvado!\n");
 }
-
