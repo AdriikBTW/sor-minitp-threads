@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <semaphore.h>
+#include <unistd.h>
 
 #include "primitives.h"
-#include <unistd.h>
 
 #define CANT_PRESIDENTES 10
 #define CANT_NAVES_CIUDADES 33
@@ -93,22 +93,22 @@ void *comandante_actividad(void *arg)
 void inicializar_semaforos()
 {
         if (sem_init(&m_charla, 0, 1)) {
-                fprintf(stderr, "Error al inicial semáforo.\n");
+                perror("Error al iniciar sem_t m_charla.");
                 exit(EXIT_FAILURE);
         }
 
         if (sem_init(&s_fin_charlas, 0, 0)) {
-                fprintf(stderr, "Error al iniciar semáforo.\n");
+                perror("Error al iniciar sem_t s_fin_charlas.");
                 exit(EXIT_FAILURE);
         }
 
         if (sem_init(&s_ataque_listo, 0, 0)) {
-                fprintf(stderr, "Error al iniciar semáforo.\n");
+                perror("Error al iniciar sem_t s_ataque_listo.");
                 exit(EXIT_FAILURE);
         }
 
         if (sem_init(&s_ataque_lanzar, 0, 0)) {
-                fprintf(stderr, "Error al iniciar semáforo.\n");
+                perror("Error al iniciar sem_t s_ataque_lanzar.");
                 exit(EXIT_FAILURE);
         }
 }
