@@ -3,6 +3,7 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <unistd.h>
+#include <time.h>
 
 #include "primitives.h"
 
@@ -35,7 +36,7 @@ void *charla_con_presidentes(void *arg)
         sem_wait(&m_charla);
         presentarse_a_lideres_mundiales(conversacion->presidente->nombre);
         hablar_con_comandante_extraterreste(conversacion->alien->nombre);
-        sleep(1);
+        sleep(rand() % 3);
         sem_post(&m_charla);
         sem_post(&s_fin_charlas);
 
@@ -44,7 +45,7 @@ void *charla_con_presidentes(void *arg)
 
 void *naves_destructoras(void *arg)
 {
-        sleep(1);
+        sleep(rand() % 3);
         tomar_posicion_en_mega_ciudad();
         sem_post(&s_ataque_listo);
         sem_wait(&s_comandante_orden);
@@ -92,6 +93,8 @@ void inicializar_semaforos()
 
 int main(void)
 {
+        srand(time(NULL));
+
         pthread_t t_presidentes[CANT_PRESIDENTES];
         pthread_t t_comandante;
         pthread_t t_naves[CANT_NAVES_CIUDADES];
