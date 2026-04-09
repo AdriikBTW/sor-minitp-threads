@@ -27,6 +27,7 @@ sem_t m_charla;
 sem_t s_fin_charlas;
 sem_t s_ataque_listo;
 sem_t s_ataque_lanzar;
+sem_t s_ataque_ciudad;
 sem_t s_comandante_orden;
 
 void *charla_con_presidentes(void *arg)
@@ -46,10 +47,22 @@ void *charla_con_presidentes(void *arg)
 void *naves_destructoras(void *arg)
 {
         sleep(rand() % 3);
+
         tomar_posicion_en_mega_ciudad();
         sem_post(&s_ataque_listo);
+
         sem_wait(&s_comandante_orden);
         atacar_megaciudad();
+        sem_post(&s_ataque_ciudad);
+
+        pthread_exit(NULL);
+}
+
+void *defensa_ciudades(void *arg)
+{
+        sem_wait(&s_ataque_ciudad);
+        iniciar_protocolo_defensivo();
+        contraatacar_naves();
 
         pthread_exit(NULL);
 }
@@ -89,6 +102,16 @@ void inicializar_semaforos()
                 perror("Error al iniciar sem_t s_ataque_lanzar.");
                 exit(EXIT_FAILURE);
         }
+
+        if (sem_init(&s_ataque_ciudad, 0, 0)) {
+                perror("Error al iniciar sem_t s_ataque_ciudad.");
+                exit(EXIT_FAILURE);
+        }
+
+        if (sem_init(&s_comandante_orden, 0, 0)) {
+                perror("Error al iniciar sem_t s_comandante_orden.");
+                exit(EXIT_FAILURE);
+        }
 }
 
 int main(void)
@@ -98,6 +121,8 @@ int main(void)
         pthread_t t_presidentes[CANT_PRESIDENTES];
         pthread_t t_comandante;
         pthread_t t_naves[CANT_NAVES_CIUDADES];
+        pthread_t t_ciudades[CANT_NAVES_CIUDADES];
+
         struct conversacion conversaciones[CANT_PRESIDENTES];
         struct alien alien = { .nombre = "Zyrrak'thuun" };
         struct presidente presidentes[CANT_PRESIDENTES] = {
@@ -111,8 +136,10 @@ int main(void)
         inicializar_semaforos();
 
         pthread_create(&t_comandante, NULL, comandante_actividad, NULL);
-        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++) {
                 pthread_create(&t_naves[i], NULL, naves_destructoras, NULL);
+                pthread_create(&t_ciudades[i], NULL, defensa_ciudades, NULL);
+        }
         for (int i = 0; i < CANT_PRESIDENTES; i++) {
                 conversaciones[i].alien = &alien;
                 conversaciones[i].presidente = &presidentes[i];
@@ -130,6 +157,7 @@ int main(void)
         sem_destroy(&s_fin_charlas);
         sem_destroy(&s_ataque_listo);
         sem_destroy(&s_ataque_lanzar);
+        sem_destroy(&s_ataque_ciudad);
         sem_destroy(&s_comandante_orden);
 
         return EXIT_SUCCESS;
