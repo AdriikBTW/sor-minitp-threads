@@ -146,5 +146,11 @@ int main(void)
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
                 pthread_join(t_naves[i], NULL);
 
+        sem_destroy(&m_charla);
+        sem_destroy(&s_fin_charlas);
+        sem_destroy(&s_ataque_listo);
+        sem_destroy(&s_ataque_lanzar);
+        sem_destroy(&s_comandante_orden);
+
         return EXIT_SUCCESS;
 }
