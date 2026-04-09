@@ -9,9 +9,17 @@
 #define CANT_PRESIDENTES 10
 #define CANT_NAVES_CIUDADES 33
 
-struct nombres {
-        char *alien;
-        char *presidentes[CANT_PRESIDENTES];
+struct alien {
+        char *nombre;
+};
+
+struct presidente {
+        char *nombre;
+};
+
+struct conversacion {
+        struct alien *alien;
+        struct presidente *presidente;
 };
 
 sem_t m_charla;
@@ -19,12 +27,12 @@ sem_t s_fin_charlas;
 
 void *charla_con_presidentes(void *arg)
 {
-        struct nombres *nombres = (struct nombres *)arg;
+        struct conversacion *conversacion = (struct conversacion *)arg;
 
         sem_wait(&m_charla);
         static int i = 0;
         printf("\x1b[H\x1b[2J");
-        presentarse_a_lideres_mundiales(nombres->presidentes[i]);
+        presentarse_a_lideres_mundiales(conversacion->presidente->nombre);
         printf("\n"
                "⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠤⠐⠒⠂⠤⢄⡀⠀⠀⠀⠀   |\n"
                "⠀⠀⠀⠀⠀⠀⡠⠖⠁⠀⠀⠀⠀⠀⠁⠢⡈⠲⣄⠀⠀   |\n"
@@ -44,9 +52,8 @@ void *charla_con_presidentes(void *arg)
                "⠀⠀⠀⠸⡀⠈⠇⣸⠏⣇⠀⠀⠤⠀⠀⣸⡇⠀⠀⠀⠀   |\n"
                "⠀⠀⠀⠀⣿⡀⢨⡟⠀⡗⠀⠀⢀⠀⠀⢺⡇⠀⠇⠀⠀   |\n"
                "⠀⠀⠀⠀⠈⠺⡽⠁⠀⠧⠬⠤⠤⠄⠄⠸⢇⣄⠇⠀⠀   |\n"
-               "\n"
-        );
-        hablar_con_comandante_extraterreste(nombres->alien);
+               "\n");
+        hablar_con_comandante_extraterreste(conversacion->alien->nombre);
         i++;
         sleep(1);
         sem_post(&m_charla);
@@ -66,14 +73,17 @@ void *comandante_actividad(void *arg)
 
 int main(void)
 {
-        struct nombres nombres = { "Zyrrak'thuun",
-                                   { "Donald Trump", "Xi Jinping",
-                                     "Vladimir Putin", "Emmanuel Macron",
-                                     "Lula da Silva", "Droupadi Murmu",
-                                     "Prabowo Subianto", "Bola Tinubu",
-                                     "Claudia Sheinbaum", "Javier Milei" } };
-        pthread_t presidentes[CANT_PRESIDENTES];
-        pthread_t comandante;
+        pthread_t t_presidentes[CANT_PRESIDENTES];
+        pthread_t t_comandante;
+        struct conversacion conversaciones[CANT_PRESIDENTES];
+        struct alien alien = { .nombre = "Zyrrak'thuun" };
+        struct presidente presidentes[CANT_PRESIDENTES] = {
+                { "Donald Trump" },      { "Xi Jinping" },
+                { "Vladimir Putin" },    { "Emmanuel Macron" },
+                { "Lula da Silva" },     { "Droupadi Murmu" },
+                { "Prabowo Subianto" },  { "Bola Tinubu" },
+                { "Claudia Sheinbaum" }, { "Javier Milei" }
+        };
 
         if (sem_init(&m_charla, 0, 1)) {
                 fprintf(stderr, "Error al inicial semáforo.\n");
@@ -85,13 +95,17 @@ int main(void)
                 return EXIT_FAILURE;
         }
 
-        pthread_create(&comandante, NULL, comandante_actividad, NULL);
-        for (int i = 0; i < CANT_PRESIDENTES; i++)
-                pthread_create(&presidentes[i], NULL, charla_con_presidentes,
-                               &nombres);
+        pthread_create(&t_comandante, NULL, comandante_actividad, NULL);
+        for (int i = 0; i < CANT_PRESIDENTES; i++) {
+                conversaciones[i].alien = &alien;
+                conversaciones[i].presidente = &presidentes[i];
+                pthread_create(&t_presidentes[i], NULL, charla_con_presidentes,
+                               &conversaciones[i]);
+        }
 
+        pthread_join(t_comandante, NULL);
         for (int i = 0; i < CANT_PRESIDENTES; i++)
-                pthread_join(presidentes[i], NULL);
+                pthread_join(t_presidentes[i], NULL);
 
         return EXIT_SUCCESS;
 }
