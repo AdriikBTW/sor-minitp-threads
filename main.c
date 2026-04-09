@@ -4,6 +4,7 @@
 #include <semaphore.h>
 
 #include "primitives.h"
+#include <unistd.h>
 
 #define CANT_PRESIDENTES 10
 #define CANT_NAVES_CIUDADES 33
@@ -22,12 +23,32 @@ void *charla_con_presidentes(void *arg)
 
         sem_wait(&m_charla);
         static int i = 0;
-        hablar_con_comandante_extraterreste(nombres->presidentes[i],
-                                            nombres->alien);
-        presentarse_a_lideres_mundiales(nombres->alien,
-                                        nombres->presidentes[i]);
-        printf("\n");
+        printf("\x1b[H\x1b[2J");
+        presentarse_a_lideres_mundiales(nombres->presidentes[i]);
+        printf("\n"
+               "⠀⠀⠀⠀⠀⠀⠀⠀⠀⡠⠤⠐⠒⠂⠤⢄⡀⠀⠀⠀⠀   |\n"
+               "⠀⠀⠀⠀⠀⠀⡠⠖⠁⠀⠀⠀⠀⠀⠁⠢⡈⠲⣄⠀⠀   |\n"
+               "⠀⠀⠀⠀⠀⡜⠁⠀⢀⠁⠀⠀⠈⢁⠀⠔⠀⠄⠈⢦⠀   |                   _.-\"\"\"\"-._\n"
+               "⠀⠀⠀⠀⠀⠁⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠈⡄   |                  /.-......-.\\\n"
+               "⠀⠀⠀⠀⠀⣦⡇⠀⠀⠀⠀⡀⡀⠀⠀⠀⠀⠀⢸⣴⠁   |                 //          \\\\\n"
+               "⠀⠀⠀⠀⠀⢹⡧⠄⠀⠀⢉⠐⠒⠀⡉⠁⠀⠢⢼⡇⠀   |                 ||          ||\n"
+               "⠀⠀⠀⠀⠀⢸⢸⣟⠛⣿⣦⠑⠀⠊⣴⠿⣿⣿⡏⡇⠀   |                 ||.--    --.||\n"
+               "⠀⠀⠀⠀⠀⠘⢮⢻⣿⣿⣿⡇⠀⢸⣿⣾⣿⣟⡴⠁⠀   |                 /`  @ || @  '\\\n"
+               "⡤⠄⠀⡖⢢⠀⠈⢳⡈⠙⠛⢁⠀⡈⠛⠋⣁⡞⠁⠀⠀   |                 \\    (__)    /\n"
+               "⠱⡸⡀⡕⡎⠀⠀⠀⠳⣄⠀⠉⠀⠉⠀⣠⠟⠀⠀⠀⠀   |                  |  ,____,  |\n"
+               "⠀⢣⢣⡇⡇⠀⠀⠀⠀⠈⢧⡀⠒⢈⡼⠁⠀⠀⠀⠀⠀   |                   \\  `--'  /\n"
+               "⢴⢺⣃⡒⠣⡀⠀⠀⠀⠀⠸⣿⠲⣿⠇⠀⠀⠀⠀⠀⠀   |                _./`'.____.'`\\._\n"
+               "⠈⠣⡹⠉⢀⠃⠀⢀⣀⡠⠜⡙⣀⢛⠣⢄⣀⡀⠀⠀⠀   |            _.-'  |  \\    /  |  '-._\n"
+               "⠀⠀⠑⡏⣹⠀⢸⠇⢀⠀⠉⠀⣀⠀⠁⠀⡄⠸⡆⠀⠀   |          .'       \\  \\  /  /       '.\n"
+               "⠀⠀⠀⢁⠀⢇⡸⢀⣨⡀⠀⠀⢀⠀⠀⢀⣅⠀⡇⠀⠀   |         /          |/`\\/`\\|          \\\n"
+               "⠀⠀⠀⠸⡀⠈⠇⣸⠏⣇⠀⠀⠤⠀⠀⣸⡇⠀⠀⠀⠀   |\n"
+               "⠀⠀⠀⠀⣿⡀⢨⡟⠀⡗⠀⠀⢀⠀⠀⢺⡇⠀⠇⠀⠀   |\n"
+               "⠀⠀⠀⠀⠈⠺⡽⠁⠀⠧⠬⠤⠤⠄⠄⠸⢇⣄⠇⠀⠀   |\n"
+               "\n"
+        );
+        hablar_con_comandante_extraterreste(nombres->alien);
         i++;
+        sleep(1);
         sem_post(&m_charla);
         sem_post(&s_fin_charlas);
 
