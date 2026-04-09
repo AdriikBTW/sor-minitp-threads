@@ -85,6 +85,24 @@ void *comandante_actividad(void *arg)
         pthread_exit(NULL);
 }
 
+void inicializar_semaforos()
+{
+        if (sem_init(&m_charla, 0, 1)) {
+                fprintf(stderr, "Error al inicial semáforo.\n");
+                exit(EXIT_FAILURE);
+        }
+
+        if (sem_init(&s_fin_charlas, 0, 0)) {
+                fprintf(stderr, "Error al iniciar semáforo.\n");
+                exit(EXIT_FAILURE);
+        }
+
+        if (sem_init(&s_ataque_listo, 0, 0)) {
+                fprintf(stderr, "Error al iniciar semáforo.\n");
+                exit(EXIT_FAILURE);
+        }
+}
+
 int main(void)
 {
         pthread_t t_presidentes[CANT_PRESIDENTES];
@@ -100,20 +118,7 @@ int main(void)
                 { "Claudia Sheinbaum" }, { "Javier Milei" }
         };
 
-        if (sem_init(&m_charla, 0, 1)) {
-                fprintf(stderr, "Error al inicial semáforo.\n");
-                return EXIT_FAILURE;
-        }
-
-        if (sem_init(&s_fin_charlas, 0, 0)) {
-                fprintf(stderr, "Error al iniciar semáforo.\n");
-                return EXIT_FAILURE;
-        }
-
-        if (sem_init(&s_ataque_listo, 0, 0)) {
-                fprintf(stderr, "Error al iniciar semáforo.\n");
-                return EXIT_FAILURE;
-        }
+        inicializar_semaforos();
 
         pthread_create(&t_comandante, NULL, comandante_actividad, NULL);
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
