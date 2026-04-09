@@ -25,7 +25,7 @@ struct conversacion {
 
 sem_t m_charla;
 sem_t s_fin_charlas;
-sem_t s_ataque_listo;
+sem_t s_nave_lista;
 sem_t s_ataque_lanzar;
 sem_t s_ataque_ciudad;
 sem_t s_comandante_orden;
@@ -49,7 +49,7 @@ void *naves_destructoras(void *arg)
         sleep(rand() % 3);
 
         tomar_posicion_en_mega_ciudad();
-        sem_post(&s_ataque_listo);
+        sem_post(&s_nave_lista);
 
         sem_wait(&s_comandante_orden);
         atacar_megaciudad();
@@ -73,7 +73,7 @@ void *comandante_actividad(void *arg)
                 sem_wait(&s_fin_charlas);
 
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
-                sem_wait(&s_ataque_listo);
+                sem_wait(&s_nave_lista);
 
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
                 sem_post(&s_comandante_orden);
@@ -93,7 +93,7 @@ void inicializar_semaforos()
                 exit(EXIT_FAILURE);
         }
 
-        if (sem_init(&s_ataque_listo, 0, 0)) {
+        if (sem_init(&s_nave_lista, 0, 0)) {
                 perror("Error al iniciar sem_t s_ataque_listo.");
                 exit(EXIT_FAILURE);
         }
@@ -155,7 +155,7 @@ int main(void)
 
         sem_destroy(&m_charla);
         sem_destroy(&s_fin_charlas);
-        sem_destroy(&s_ataque_listo);
+        sem_destroy(&s_nave_lista);
         sem_destroy(&s_ataque_lanzar);
         sem_destroy(&s_ataque_ciudad);
         sem_destroy(&s_comandante_orden);
