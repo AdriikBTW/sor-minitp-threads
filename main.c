@@ -26,7 +26,6 @@ struct conversacion {
 sem_t m_charla;
 sem_t s_fin_charlas;
 sem_t s_nave_lista;
-sem_t s_ataque_lanzar;
 sem_t s_ataque_ciudad;
 sem_t s_comandante_orden;
 sem_t s_ciudad_destruida;
@@ -108,11 +107,6 @@ void inicializar_semaforos()
                 exit(EXIT_FAILURE);
         }
 
-        if (sem_init(&s_ataque_lanzar, 0, 0)) {
-                perror("Error al iniciar sem_t s_ataque_lanzar.");
-                exit(EXIT_FAILURE);
-        }
-
         if (sem_init(&s_ataque_ciudad, 0, 0)) {
                 perror("Error al iniciar sem_t s_ataque_ciudad.");
                 exit(EXIT_FAILURE);
@@ -171,7 +165,6 @@ int main(void)
         sem_destroy(&m_charla);
         sem_destroy(&s_fin_charlas);
         sem_destroy(&s_nave_lista);
-        sem_destroy(&s_ataque_lanzar);
         sem_destroy(&s_ataque_ciudad);
         sem_destroy(&s_comandante_orden);
         sem_destroy(&s_ciudad_destruida);
