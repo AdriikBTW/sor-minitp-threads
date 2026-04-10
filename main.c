@@ -29,6 +29,7 @@ sem_t s_nave_lista;
 sem_t s_ataque_lanzar;
 sem_t s_ataque_ciudad;
 sem_t s_comandante_orden;
+sem_t s_ciudad_destruida;
 
 void *charla_con_presidentes(void *arg)
 {
@@ -63,6 +64,7 @@ void *defensa_ciudades(void *arg)
         sem_wait(&s_ataque_ciudad);
         iniciar_protocolo_defensivo();
         contraatacar_naves();
+        sem_post(&s_ciudad_destruida);
 
         pthread_exit(NULL);
 }
@@ -77,6 +79,14 @@ void *comandante_actividad(void *arg)
 
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
                 sem_post(&s_comandante_orden);
+
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+                sem_wait(&s_ciudad_destruida);
+
+        perder_batalla();
+        descender_a_tierra();
+        abrir_compuertas();
+        abandonar_tierra();
 
         pthread_exit(NULL);
 }
@@ -110,6 +120,11 @@ void inicializar_semaforos()
 
         if (sem_init(&s_comandante_orden, 0, 0)) {
                 perror("Error al iniciar sem_t s_comandante_orden.");
+                exit(EXIT_FAILURE);
+        }
+
+        if (sem_init(&s_ciudad_destruida, 0, 0)) {
+                perror("Error al iniciar sem_t s_ciudad_destruida.");
                 exit(EXIT_FAILURE);
         }
 }
@@ -159,6 +174,7 @@ int main(void)
         sem_destroy(&s_ataque_lanzar);
         sem_destroy(&s_ataque_ciudad);
         sem_destroy(&s_comandante_orden);
+        sem_destroy(&s_ciudad_destruida);
 
         return EXIT_SUCCESS;
 }
