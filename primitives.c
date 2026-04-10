@@ -1,64 +1,55 @@
 #include <stdio.h>
 #include "primitives.h"
 
-void hablar_con_comandante_extraterreste(char *alien)
+#define BOLD "\x1b[1m"
+#define RESET "\x1b[0m"
+#define RED "\x1b[31m"
+#define GREEN "\x1b[32m"
+#define YELLOW "\x1b[33m"
+#define BLUE "\x1b[34m"
+
+void hablar_con_comandante_extraterreste(char *presidente, char *alien)
 {
-        printf("\n"
-               "          _.-\"\"\"\"-._ \n"
-               "         /.-......-.\\ \n"
-               "        //          \\\\ \n"
-               "        ||          || \n"
-               "        ||.--    --.||         El placer es todo mío\n"
-               "        /`  @ || @  '\\        Comandante %s\n"
-               "        \\    (__)    / \n"
-               "         |  ,____,  | \n"
-               "          \\  `--'  / \n"
-               "       _./`'.____.'`\\._ \n"
-               "   _.-'  |  \\    /  |  '-._ \n"
-               " .'       \\  \\  /  /       '. \n"
-               "/          |/`\\/`\\|          \\ \n"
-               "\n",
-               alien);
+        printf("Presidente " BOLD BLUE "%s: " RESET
+               "El placer es todo mío, " BOLD RED "Comandante %s\n" RESET,
+               presidente, alien);
 }
 
-void presentarse_a_lideres_mundiales(char *presidente)
+void presentarse_a_lideres_mundiales(char *presidente, char *alien)
 {
-        printf("\n"
-               "⠀⠀⠀⠀⢀⣴⣶⠿⠟⠻⠿⢷⣦⣄⠀⠀⠀  \n"
-               "⠀⠀⠀⠀⣾⠏⠀⠀⣠⣤⣤⣤⣬⣿⣷⣄⡀  \n"
-               "⠀⢀⣀⣸⡿⠀⠀⣼⡟⠁⠀⠀⠀⠀⠀⠙⣷  \n"
-               "⢸⡟⠉⣽⡇⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⢀⣿       Un placer conocerlo\n"
-               "⣾⠇⠀⣿⡇⠀⠀⠘⠿⢶⣶⣤⣤⣶⡶⣿⠋       Presidente %s\n"
-               "⣿⠂⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠃  \n"
-               "⣿⡆⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠀  \n"
-               "⢿⡇⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣿⠀  \n"
-               "⠘⠻⠷⢿⡇⠀⠀⠀⣴⣶⣶⠶⠖⠀⢸⡟⠀  \n"
-               "⠀⠀⠀⢸⣇⠀⠀⠀⣿⡇⣿⡄⠀⢀⣿⠇⠀  \n"
-               "⠀⠀⠀⠘⣿⣤⣤⣴⡿⠃⠙⠛⠛⠛⠋⠀⠀  \n"
-               "\n",
-               presidente);
+        printf("Comandante " BOLD RED "%s: " RESET
+               "Un placer conocerlo, " BOLD BLUE "Presidente %s\n" RESET,
+               alien, presidente);
 }
 
 void tomar_posicion_en_mega_ciudad(char *ciudad, char *nave)
 {
-        printf("%s ha tomado posición en %s. Lista para atacar.\n", nave,
-               ciudad);
+        printf("Nave " BOLD YELLOW "%s: " RESET
+               "he tomado posición en la ciudad " BOLD GREEN "%s." RESET
+               " Lista para atacar.\n",
+               nave, ciudad);
 }
 
 void atacar_megaciudad(char *nave)
 {
-        printf("%s ha iniciado ataque!\n", nave);
+        printf("Nave " BOLD YELLOW "%s: " RESET
+               "Lanzando ataque! Mueran humanos!\n",
+               nave);
 }
 
 void iniciar_protocolo_defensivo(char *ciudad)
 {
-        printf("%s activa Protocolo Defensivo Anti-X!\n", ciudad);
+        printf("Ciudad " BOLD GREEN "%s: " RESET
+               "Estamos bajo asedio! Activen Protocolo Defensivo Anti-X!\n",
+               ciudad);
 }
 
 void contraatacar_naves(char *ciudad, char *nave)
 {
-        printf("%s inicia Protocolo Ofensivo Xterminate contra %s!\n"
-               "Pero resulta ser ineficaz...\n",
+        printf("Ciudad " BOLD GREEN "%s: " RESET
+               "Es nuestra oportunidad! Activen Protocolo Ofensivo Xterminate contra la nave " BOLD YELLOW
+               "%s" RESET "!\n"
+               "... no puede ser... ni un rasguño...\n",
                ciudad, nave);
 }
 
@@ -78,8 +69,8 @@ void abrir_compuertas()
 }
 void abandonar_tierra()
 {
-        printf("Los aliens están sucumbiendo! "
-               "El polen del aire ha comenzado a matarlos! "
-               "El comandante ordena la retirada urgente. "
+        printf("Los aliens están sucumbiendo!\n"
+               "El polen del aire ha comenzado a matarlos!\n"
+               "El comandante ordena la retirada urgente.\n"
                "La humanidad se ha salvado!\n");
 }

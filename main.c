@@ -47,8 +47,10 @@ void *charla_con_presidentes(void *arg)
         struct conversacion *conversacion = (struct conversacion *)arg;
 
         sem_wait(&m_charla);
-        presentarse_a_lideres_mundiales(conversacion->presidente->nombre);
-        hablar_con_comandante_extraterreste(conversacion->alien->nombre);
+        presentarse_a_lideres_mundiales(conversacion->presidente->nombre,
+                                        conversacion->alien->nombre);
+        hablar_con_comandante_extraterreste(conversacion->presidente->nombre,
+                                            conversacion->alien->nombre);
         sem_post(&m_charla);
         sem_post(&s_fin_charlas);
 
