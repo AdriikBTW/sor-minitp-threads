@@ -28,6 +28,7 @@ struct ciudad {
 struct ataque {
         struct nave *nave;
         struct ciudad *ciudad;
+        sem_t s_ataque;
 };
 
 struct conversacion {
@@ -38,7 +39,6 @@ struct conversacion {
 sem_t m_charla;
 sem_t s_fin_charlas;
 sem_t s_nave_lista;
-sem_t s_ataque_ciudad;
 sem_t s_comandante_orden;
 sem_t s_ciudad_destruida;
 
@@ -65,7 +65,7 @@ void *naves_destructoras(void *arg)
 
         sem_wait(&s_comandante_orden);
         atacar_megaciudad(ataque->nave->nombre);
-        sem_post(&s_ataque_ciudad);
+        sem_post(&ataque->s_ataque);
 
         pthread_exit(NULL);
 }
@@ -73,7 +73,7 @@ void *naves_destructoras(void *arg)
 void *defensa_ciudades(void *arg)
 {
         struct ataque *ataque = (struct ataque *)arg;
-        sem_wait(&s_ataque_ciudad);
+        sem_wait(&ataque->s_ataque);
         iniciar_protocolo_defensivo(ataque->ciudad->nombre);
         contraatacar_naves(ataque->ciudad->nombre, ataque->nave->nombre);
         sem_post(&s_ciudad_destruida);
@@ -117,11 +117,6 @@ void inicializar_semaforos()
 
         if (sem_init(&s_nave_lista, 0, 0)) {
                 perror("Error al iniciar sem_t s_ataque_listo.");
-                exit(EXIT_FAILURE);
-        }
-
-        if (sem_init(&s_ataque_ciudad, 0, 0)) {
-                perror("Error al iniciar sem_t s_ataque_ciudad.");
                 exit(EXIT_FAILURE);
         }
 
@@ -191,6 +186,12 @@ int main(void)
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++) {
                 ataques[i].ciudad = &ciudades[i];
                 ataques[i].nave = &naves[i];
+
+                if (sem_init(&ataques[i].s_ataque, 0, 0)) {
+                        perror("Error al iniciar sem_t s_ataque.");
+                        return EXIT_FAILURE;
+                }
+
                 pthread_create(&t_naves[i], NULL, naves_destructoras,
                                &ataques[i]);
                 pthread_create(&t_ciudades[i], NULL, defensa_ciudades,
@@ -213,9 +214,11 @@ int main(void)
         sem_destroy(&m_charla);
         sem_destroy(&s_fin_charlas);
         sem_destroy(&s_nave_lista);
-        sem_destroy(&s_ataque_ciudad);
         sem_destroy(&s_comandante_orden);
         sem_destroy(&s_ciudad_destruida);
+
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+                sem_destroy(&ataques[i].s_ataque);
 
         return EXIT_SUCCESS;
 }
