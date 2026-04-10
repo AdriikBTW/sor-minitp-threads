@@ -3,10 +3,10 @@
 
 void hablar_con_comandante_extraterreste(char *alien);
 void presentarse_a_lideres_mundiales(char *presidente);
-void tomar_posicion_en_mega_ciudad();
-void atacar_megaciudad();
-void iniciar_protocolo_defensivo();
-void contraatacar_naves();
+void tomar_posicion_en_mega_ciudad(char *ciudad, char *nave);
+void atacar_megaciudad(char *nave);
+void iniciar_protocolo_defensivo(char *ciudad);
+void contraatacar_naves(char *ciudad, char *nave);
 void perder_batalla();
 void descender_a_tierra();
 void abrir_compuertas();

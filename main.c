@@ -3,7 +3,6 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <unistd.h>
-#include <time.h>
 
 #include "primitives.h"
 
@@ -16,6 +15,19 @@ struct alien {
 
 struct presidente {
         char *nombre;
+};
+
+struct nave {
+        char *nombre;
+};
+
+struct ciudad {
+        char *nombre;
+};
+
+struct ataque {
+        struct nave *nave;
+        struct ciudad *ciudad;
 };
 
 struct conversacion {
@@ -37,7 +49,6 @@ void *charla_con_presidentes(void *arg)
         sem_wait(&m_charla);
         presentarse_a_lideres_mundiales(conversacion->presidente->nombre);
         hablar_con_comandante_extraterreste(conversacion->alien->nombre);
-        sleep(rand() % 3);
         sem_post(&m_charla);
         sem_post(&s_fin_charlas);
 
@@ -46,13 +57,14 @@ void *charla_con_presidentes(void *arg)
 
 void *naves_destructoras(void *arg)
 {
-        sleep(rand() % 3);
+        struct ataque *ataque = (struct ataque *)arg;
 
-        tomar_posicion_en_mega_ciudad();
+        tomar_posicion_en_mega_ciudad(ataque->ciudad->nombre,
+                                      ataque->nave->nombre);
         sem_post(&s_nave_lista);
 
         sem_wait(&s_comandante_orden);
-        atacar_megaciudad();
+        atacar_megaciudad(ataque->nave->nombre);
         sem_post(&s_ataque_ciudad);
 
         pthread_exit(NULL);
@@ -60,9 +72,10 @@ void *naves_destructoras(void *arg)
 
 void *defensa_ciudades(void *arg)
 {
+        struct ataque *ataque = (struct ataque *)arg;
         sem_wait(&s_ataque_ciudad);
-        iniciar_protocolo_defensivo();
-        contraatacar_naves();
+        iniciar_protocolo_defensivo(ataque->ciudad->nombre);
+        contraatacar_naves(ataque->ciudad->nombre, ataque->nave->nombre);
         sem_post(&s_ciudad_destruida);
 
         pthread_exit(NULL);
@@ -125,15 +138,31 @@ void inicializar_semaforos()
 
 int main(void)
 {
-        srand(time(NULL));
-
         pthread_t t_presidentes[CANT_PRESIDENTES];
         pthread_t t_comandante;
         pthread_t t_naves[CANT_NAVES_CIUDADES];
         pthread_t t_ciudades[CANT_NAVES_CIUDADES];
 
         struct conversacion conversaciones[CANT_PRESIDENTES];
-        struct alien alien = { .nombre = "Zyrrak'thuun" };
+        struct ataque ataques[CANT_NAVES_CIUDADES];
+        struct alien alien = { "Zyrrak'thuun" };
+        struct nave naves[] = { { "Voidreaver" },       { "Nexarath" },
+                                { "Starscourge" },      { "Oblivion Fang" },
+                                { "Graviton Maw" },     { "Ebonspire" },
+                                { "Deathnova" },        { "Xyrkath" },
+                                { "Apocalypse Drift" }, { "Shadowrend" },
+                                { "Quantum Shredder" }, { "Vorthex" },
+                                { "Nihilstorm" },       { "Crypteon" },
+                                { "Riftbreaker" },      { "Soulharvester" },
+                                { "Dreadnexus" },       { "Plasmacide" },
+                                { "Ecliptor" },         { "Zetharok" },
+                                { "Annihilance" },      { "Darkspire" },
+                                { "Hellion Swarm" },    { "Necroflux" },
+                                { "Stellaris Rex" },    { "Viperion" },
+                                { "Chaosrend" },        { "Ironvoid" },
+                                { "Specterion" },       { "Doomspire" },
+                                { "Aetherkill" },       { "Tyrannex" },
+                                { "Obliterator" } };
         struct presidente presidentes[CANT_PRESIDENTES] = {
                 { "Donald Trump" },      { "Xi Jinping" },
                 { "Vladimir Putin" },    { "Emmanuel Macron" },
@@ -142,13 +171,32 @@ int main(void)
                 { "Claudia Sheinbaum" }, { "Javier Milei" }
         };
 
+        struct ciudad ciudades[CANT_NAVES_CIUDADES] = {
+                { "New York" },    { "Beijing" },      { "Moscow" },
+                { "Paris" },       { "São Paulo" },    { "Delhi" },
+                { "Jakarta" },     { "Buenos Aires" }, { "Abuja" },
+                { "Mexico City" }, { "Cairo" },        { "Seoul" },
+                { "Tokyo" },       { "London" },       { "Berlin" },
+                { "Rome" },        { "Madrid" },       { "Toronto" },
+                { "Sydney" },      { "Bangkok" },      { "Hanoi" },
+                { "Nairobi" },     { "Lima" },         { "Santiago" },
+                { "Bogotá" },      { "Caracas" },      { "Lisbon" },
+                { "Amsterdam" },   { "Brussels" },     { "Vienna" },
+                { "Prague" },      { "Warsaw" },       { "Budapest" }
+        };
+
         inicializar_semaforos();
 
         pthread_create(&t_comandante, NULL, comandante_actividad, NULL);
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++) {
-                pthread_create(&t_naves[i], NULL, naves_destructoras, NULL);
-                pthread_create(&t_ciudades[i], NULL, defensa_ciudades, NULL);
+                ataques[i].ciudad = &ciudades[i];
+                ataques[i].nave = &naves[i];
+                pthread_create(&t_naves[i], NULL, naves_destructoras,
+                               &ataques[i]);
+                pthread_create(&t_ciudades[i], NULL, defensa_ciudades,
+                               &ataques[i]);
         }
+
         for (int i = 0; i < CANT_PRESIDENTES; i++) {
                 conversaciones[i].alien = &alien;
                 conversaciones[i].presidente = &presidentes[i];

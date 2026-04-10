@@ -39,25 +39,27 @@ void presentarse_a_lideres_mundiales(char *presidente)
                presidente);
 }
 
-void tomar_posicion_en_mega_ciudad()
+void tomar_posicion_en_mega_ciudad(char *ciudad, char *nave)
 {
-        printf("Nave ha tomado posición en ciudad. Lista para atacar.\n");
+        printf("%s ha tomado posición en %s. Lista para atacar.\n", nave,
+               ciudad);
 }
 
-void atacar_megaciudad()
+void atacar_megaciudad(char *nave)
 {
-        printf("Nave ha iniciado ataque!\n");
+        printf("%s ha iniciado ataque!\n", nave);
 }
 
-void iniciar_protocolo_defensivo()
+void iniciar_protocolo_defensivo(char *ciudad)
 {
-        printf("Ciudad activa Protocolo Defensivo Anti-X!\n");
+        printf("%s activa Protocolo Defensivo Anti-X!\n", ciudad);
 }
 
-void contraatacar_naves()
+void contraatacar_naves(char *ciudad, char *nave)
 {
-        printf("Ciudad inicia Protocolo Ofensivo Xterminate! "
-               "Pero resulta ser ineficaz...\n");
+        printf("%s inicia Protocolo Ofensivo Xterminate contra %s!\n"
+               "Pero resulta ser ineficaz...\n",
+               ciudad, nave);
 }
 
 void perder_batalla()
@@ -72,7 +74,7 @@ void descender_a_tierra()
 void abrir_compuertas()
 {
         printf("La nave nodriza abre las compuertas. "
-               "El ejército alien está listo para conqistar a la humanidad!");
+               "El ejército alien está listo para conqistar a la humanidad!\n");
 }
 void abandonar_tierra()
 {
