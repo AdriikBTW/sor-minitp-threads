@@ -210,8 +210,10 @@ int main(void)
         pthread_join(t_comandante, NULL);
         for (int i = 0; i < CANT_PRESIDENTES; i++)
                 pthread_join(t_presidentes[i], NULL);
-        for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
+        for (int i = 0; i < CANT_NAVES_CIUDADES; i++) {
                 pthread_join(t_naves[i], NULL);
+                pthread_join(t_ciudades[i], NULL);
+        }
 
         sem_destroy(&m_charla);
         sem_destroy(&s_fin_charlas);
