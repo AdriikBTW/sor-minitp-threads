@@ -30,11 +30,12 @@ void tomar_posicion_en_mega_ciudad(char *ciudad, char *nave)
                nave, ciudad);
 }
 
-void atacar_megaciudad(char *nave)
+void atacar_megaciudad(char *nave, char *ciudad)
 {
         printf("Nave " BOLD YELLOW "%s: " RESET
-               "Lanzando ataque! Mueran humanos!\n",
-               nave);
+               "Lanzando ataque a la ciudad " BOLD GREEN "%s" RESET
+               "! Mueran humanos!\n",
+               nave, ciudad);
 }
 
 void iniciar_protocolo_defensivo(char *ciudad)
@@ -53,24 +54,26 @@ void contraatacar_naves(char *ciudad, char *nave)
                ciudad, nave);
 }
 
-void perder_batalla()
+void perder_batalla(char *comandante)
 {
-        printf("Todas las ciudades han sido destruidas... "
-               "La humanidad está acabada.\n");
+        printf("Comandante " BOLD RED "%s: " RESET
+               "Todas las ciudades han sido destruidas. Es nuestra hora!\n",
+               comandante);
 }
-void descender_a_tierra()
+void descender_a_tierra(void)
 {
-        printf("La nave nodriza desciende para conquistar la tierra.\n");
+        printf("Desciendan la nave nodriza ahora mismo!\n");
 }
-void abrir_compuertas()
+void abrir_compuertas(void)
 {
-        printf("La nave nodriza abre las compuertas. "
-               "El ejército alien está listo para conqistar a la humanidad!\n");
+        printf("Hemos aterrizado! Abran las compuertas. "
+               "ATAQUEN Y CONQUISTEN!!!\n");
 }
-void abandonar_tierra()
+void abandonar_tierra(void)
 {
-        printf("Los aliens están sucumbiendo!\n"
-               "El polen del aire ha comenzado a matarlos!\n"
-               "El comandante ordena la retirada urgente.\n"
-               "La humanidad se ha salvado!\n");
+        printf("MUAHAHAHAHA!!! Esperen... qué es este... \n"
+               "ARGHHHH! QUÉ ES ESTE VENENO EN LA ATMÓSFERA!?\n"
+               "RETIRADA, AHORA! \n"
+               "Malditos humanos, esto no ha acabado. \n"
+               "La próxima no tendrán tanta suerte. Esta vez se han salvado.\n");
 }

@@ -66,7 +66,7 @@ void *naves_destructoras(void *arg)
         sem_post(&s_nave_lista);
 
         sem_wait(&s_comandante_orden);
-        atacar_megaciudad(ataque->nave->nombre);
+        atacar_megaciudad(ataque->nave->nombre, ataque->ciudad->nombre);
         sem_post(&ataque->s_ataque);
 
         pthread_exit(NULL);
@@ -85,6 +85,8 @@ void *defensa_ciudades(void *arg)
 
 void *comandante_actividad(void *arg)
 {
+        struct alien *alien = (struct alien *)arg;
+
         for (int i = 0; i < CANT_PRESIDENTES; i++)
                 sem_wait(&s_fin_charlas);
 
@@ -97,7 +99,7 @@ void *comandante_actividad(void *arg)
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++)
                 sem_wait(&s_ciudad_destruida);
 
-        perder_batalla();
+        perder_batalla(alien->nombre);
         descender_a_tierra();
         abrir_compuertas();
         abandonar_tierra();
@@ -184,7 +186,7 @@ int main(void)
 
         inicializar_semaforos();
 
-        pthread_create(&t_comandante, NULL, comandante_actividad, NULL);
+        pthread_create(&t_comandante, NULL, comandante_actividad, &alien.nombre);
         for (int i = 0; i < CANT_NAVES_CIUDADES; i++) {
                 ataques[i].ciudad = &ciudades[i];
                 ataques[i].nave = &naves[i];
