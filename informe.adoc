@@ -8,7 +8,9 @@ Adrián Romero <adrian.agustin.romero@proton.me>; Dylan Ponce <dylan18ponce2323@
 :source-highlighter: coderay
 
 == Implementacion de Solucion
+
 image::image/Main.png[]
+
 El presente trabajo práctico tuvo como objetivo modelar un escenario concurrente utilizando threads y semáforos en lenguaje C. La consigna planteaba la necesidad de coordinar múltiples entidades (presidentes, naves destructoras, ciudades y un comandante) respetando un orden de ejecución específico y condiciones de sincronización.
 
 Para abordar el problema, el desarrollo del proyecto se organizó en tres partes principales:
@@ -44,83 +46,79 @@ Estas funciones no contienen lógica de sincronización, sino que se encargan ú
 En este archivo se declaran los prototipos de las funciones utilizadas en `primitives.c`, permitiendo su uso desde el archivo principal `main.c` y manteniendo una correcta organización del código.
 
 == Pseudocodigo 
+
 === `main.c`
+
 [source,text]
 ----
--> Declaro los Threads:
-Declaro los threads presidentes_threads;
-Declaro los threads naves_destructoras_threads;
-Declaro los threads ciudades_threads;
-Declaro el thread comandante_thread;
+Declaro los threads correspondientes a los presidentes, naves, ciudades y comandante
 
--> Iniciar Semaforos
-Inicio el semáforo mutex_comandante
-Inicio el semáforo naves_en_posicion
-Inicio el semáforo orden_ataque
-Inicio el semáforo ciudades_caidas
-Inicio el semáforo sincronizacion_batalla
-Inicio el semáforo presidentes_charla
+Inicializo el mutex m_charla y los semáforos sem_t s_fin_charlas, sem_t s_nave_lista, sem_t s_comandante_orden, s_ataque y sem_t s_ciudad_destruida
 
+Inicio el thread comandante_thread con la función comandante_actividad
 Por las N cantidad de presidentes:
-    Inicio los threads presidentes_threads con la función presidente
+    Inicio los threads t_presidentes con la función charla_presidente
 Por las N cantidad de naves:
-    Inicio los threads naves_destructoras_threads con la función
-naves_destructoras
+    Inicio los threads t_naves con la función naves_destructoras
 Por las N cantidad de ciudades:
-    Inicio los threads ciudades_threads con la función ciudades
-Inicio el thread comandante_thread con la función comandante
-Por las N cantidad de presidentes:
-    Espero y finalizo los threads presidentes_threads
-Por las N cantidad de naves:
-    Espero y finalizo los threads naves_destructoras_threads
-Por las N cantidad de ciudades:
-    Espero y finalizo los threads ciudades_threads
+    Inicio los threads t_ciudades con la función defensa_ciudades
+
 Espero y finalizo el thread comandante_thread
+Por las N cantidad de presidentes:
+    Espero y finalizo los threads t_presidentes
+Por las N cantidad de naves:
+    Espero y finalizo los threads t_naves
+Por las N cantidad de ciudades:
+    Espero y finalizo los threads t_ciudades
 
-Destruyir Semaforos
+Destruir los semáforos
 ----
 
 ==== `Presidentes`
+
 [source,text]
 ----
-Bloquear semáforo mutex_comandante para que un presidente hable con comandante
+Bloquear semáforo m_charla para que un presidente hable con comandante
 -> Ejecutar hablarConComandanteExtraterrestre
 -> Ejecutar presentarseALideresMundiales
-Liberar semáforo mutex_comandante para que el siguiente presidente hable
-Incrementar semáforo presidentes_charla para avisar que terminé de hablar con un
+Liberar semáforo m_charla para que el siguiente presidente hable
+Incrementar semáforo s_fin_charlas para avisar que terminé de hablar con un
 presidente
 ----
 
 ==== `Naves Destructoras`
+
 [source,text]
 ----
 -> Ejecutar tomarPosicionEnMegaCiudad
-Incrementar semáforo naves_en_posicion avisando que la nave está en posición
-Esperar semáforo orden_ataque para empezar el ataque
+Incrementar semáforo s_nave_lista avisando que la nave está en posición
+Esperar semáforo s_comandante_orden para empezar el ataque
 -> Ejecutar atacarMegaciudad
-Incrementar sincronizacion_batalla para avisar que el ataque a la ciudad terminó
+Incrementar s_ataque para avisar que el ataque a la ciudad terminó
 ----
 
 ==== `Ciudades`
+
 [source,text]
 ----
-Esperar semáforo sincronizacion_batalla para empezar a defenderse
+Esperar semáforo s_ataque para empezar a defenderse
 -> Ejecutar iniciarProtocoloDefensivo
 -> Ejecutar contraatacarNaves
-Incrementar semáforo ciudades_caidas avisando que la ciudad fue derrotada
+Incrementar semáforo s_ciudad_destruida avisando que la ciudad fue derrotada
 ----
 
 ==== `Comandante`
+
 [source,text]
 ----
 Por las N cantidad de presidentes:
-    * Decremento el semáforo presidentes_charla para verificar las naves y empezar el ataque
+    Decremento el semáforo s_fin_charlas para verificar que se ha terminado de hablar con presidente
 Por las N cantidad de naves:
-    * Decremento el semáforo naves_en_posicion para empezar el ataque
+    Decremento el semáforo s_nave_lista para empezar el ataque
 Por las N cantidad de naves:
-    * Incrementar el semáforo orden_ataque para que las naves empiecen a atacar
+    Incrementar el semáforo s_comandante_orden para que las naves empiecen a atacar
 Por las N cantidad de ciudades:
-    * Espero el semáforo ciudades_caidas para saber que todas las ciudades cayeron
+    Espero el semáforo s_ciudad_destruida para saber que todas las ciudades cayeron
 -> Ejecutar perderBatalla
 -> Ejecutar descenderATierra
 -> Ejecutar abrirCompuertas
@@ -128,7 +126,7 @@ Por las N cantidad de ciudades:
 ----
 
 == Sincronización de Semáforos
-[source,text]
+
 ----
 Hilos PRESIDENTES (x10):
   ,--> WAIT(m_charla)  <-- [Mutex: uno a la vez]
@@ -177,4 +175,4 @@ Por otro lado, durante el análisis del sistema se identificaron situaciones que
 
 Estos casos representan cuellos de botella o dependencias de sincronización, pero no inanición, ya que todos los hilos eventualmente continúan su ejecución.
 
-Finalmente, errores de implementación como la omisión de un sem_post pueden generar bloqueos permanentes del sistema. Sin embargo, estos corresponden a fallas de programación (deadlock) y no a problemas inherentes al diseño de sincronización.
+Finalmente, errores de implementación como la omisión de un `sem_post` pueden generar bloqueos permanentes del sistema. Sin embargo, estos corresponden a fallas de programación (deadlock) y no a problemas inherentes al diseño de sincronización.
