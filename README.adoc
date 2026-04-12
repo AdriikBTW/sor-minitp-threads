@@ -125,6 +125,8 @@ Por las N cantidad de ciudades:
 -> Ejecutar abandonarTierra
 ----
 
+<<<
+
 == Sincronización de Semáforos
 
 ----
